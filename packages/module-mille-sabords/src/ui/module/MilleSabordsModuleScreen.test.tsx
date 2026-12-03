@@ -44,10 +44,98 @@ function hoteFactice(draft?: unknown) {
 function saisirScore(valeur: string) {
   fireEvent.click(screen.getByRole('tab', { name: /Saisie rapide/ }))
   fireEvent.change(screen.getByLabelText('Score'), { target: { value: valeur } })
-  fireEvent.click(screen.getByRole('button', { name: 'Valider' }))
+  fireEvent.click(screen.getByRole('button', { name: /^Valider/ }))
 }
 
 describe('MilleSabordsModuleScreen', () => {
+  it('opens the turn with whose turn it is, the round and the totals', () => {
+    const { host } = hoteFactice()
+    render(
+      <MilleSabordsModuleScreen host={host} playerIds={['p1', 'p2']} onExit={() => undefined} />,
+    )
+    saisirScore('500')
+
+    const bande = screen.getByRole('region', { name: 'Scores' })
+    expect(bande.textContent).toContain('Au tour de')
+    expect(bande.textContent).toContain('Mary Read')
+    expect(bande.textContent).toContain('Tour 1')
+    expect(within(bande).getAllByRole('listitem')[0].textContent).toContain('500')
+  })
+
+  it('names the round being played, as soon as it starts', () => {
+    const { host } = hoteFactice()
+    render(
+      <MilleSabordsModuleScreen host={host} playerIds={['p1', 'p2']} onExit={() => undefined} />,
+    )
+    saisirScore('100')
+    saisirScore('200')
+
+    // Both players have played round 1: round 2 is the one starting.
+    expect(screen.getByRole('region', { name: 'Scores' }).textContent).toContain('Tour 2')
+  })
+
+  it('carries the worth of the hand on the pinned button, disabled until a die is counted', () => {
+    const { host, brouillon } = hoteFactice()
+    render(
+      <MilleSabordsModuleScreen host={host} playerIds={['p1', 'p2']} onExit={() => undefined} />,
+    )
+    expect(
+      (screen.getByRole('button', { name: 'Valider le score' }) as HTMLButtonElement).disabled,
+    ).toBe(true)
+
+    for (let i = 0; i < 6; i++) {
+      fireEvent.click(screen.getByRole('button', { name: 'Ajouter un Diamant' }))
+    }
+    const valider = screen.getByRole('button', { name: /^Valider · .* pts$/ })
+    // Six diamonds: 600 for the faces, 1000 for the set, grouped the French way.
+    expect(valider.textContent).toMatch(/^Valider · 1\s600 pts$/)
+    fireEvent.click(valider)
+
+    expect((brouillon() as { historique: unknown[] }).historique).toHaveLength(1)
+  })
+
+  it('shows the typed score, captain included, on the button in quick entry', () => {
+    const { host } = hoteFactice()
+    render(
+      <MilleSabordsModuleScreen host={host} playerIds={['p1', 'p2']} onExit={() => undefined} />,
+    )
+    fireEvent.click(screen.getByRole('tab', { name: /Saisie rapide/ }))
+    fireEvent.change(screen.getByLabelText('Score'), { target: { value: '400' } })
+    fireEvent.click(screen.getByRole('button', { name: '×2' }))
+
+    expect(screen.getByRole('button', { name: /^Valider · 800 pts$/ })).toBeDefined()
+  })
+
+  it('borders every leader in the strip on a tie, as the table does', () => {
+    const { host } = hoteFactice()
+    render(
+      <MilleSabordsModuleScreen host={host} playerIds={['p1', 'p2']} onExit={() => undefined} />,
+    )
+    saisirScore('500')
+    saisirScore('500')
+
+    const joueurs = within(screen.getByRole('region', { name: 'Scores' })).getAllByRole('listitem')
+    expect(joueurs.map((li) => li.className.includes('sc-strip__player--leader'))).toEqual([
+      true,
+      true,
+    ])
+  })
+
+  it('opens the full table in a sheet from the strip, and closes it', () => {
+    const { host } = hoteFactice()
+    render(
+      <MilleSabordsModuleScreen host={host} playerIds={['p1', 'p2']} onExit={() => undefined} />,
+    )
+    saisirScore('300')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Voir le tableau des tours' }))
+    const feuille = screen.getByRole('dialog', { name: 'Tableau des tours' })
+    expect(within(feuille).getByRole('row', { name: /Tour 1/ }).textContent).toContain('300')
+
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByRole('dialog', { name: 'Tableau des tours' })).toBeNull()
+  })
+
   it('names the players the host knows, not the ids it scores by', () => {
     const { host } = hoteFactice()
     render(
@@ -55,7 +143,10 @@ describe('MilleSabordsModuleScreen', () => {
     )
 
     expect(screen.getByRole('columnheader', { name: 'Anne Bonny' })).toBeDefined()
-    expect(screen.getByText('Mary Read')).toBeDefined()
+    expect(screen.getByRole('columnheader', { name: 'Mary Read' })).toBeDefined()
+    expect(
+      within(screen.getByRole('region', { name: 'Scores' })).getByText('Mary Read'),
+    ).toBeDefined()
   })
 
   it('keeps the dice and the card across a reload', () => {

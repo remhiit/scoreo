@@ -45,4 +45,17 @@ describe('Columns', () => {
     expect(screen.getByRole('region', { name: 'Scoreboard' })).toHaveTextContent('grid')
     expect(screen.getByRole('region', { name: 'Turn' })).toHaveClass('sc-column')
   })
+
+  it('marks a wide-only column so narrow screens leave it out', () => {
+    render(
+      <Columns>
+        <Column label="Scoreboard" wideOnly>
+          grid
+        </Column>
+        <Column label="Turn">dice</Column>
+      </Columns>,
+    )
+    expect(screen.getByRole('region', { name: 'Scoreboard' })).toHaveClass('sc-column--wide-only')
+    expect(screen.getByRole('region', { name: 'Turn' })).not.toHaveClass('sc-column--wide-only')
+  })
 })

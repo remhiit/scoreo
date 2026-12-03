@@ -11,8 +11,9 @@ import {
   type Screen,
 } from 'scoreo/catalog'
 import type { AppScreen } from '../shell/types'
-import { bindModule, PLAYERS, seededServices, TAROT, TAROT_DRAFT, UNO } from './fixtures'
+import { bindModule, NOW, PLAYERS, seededServices, TAROT, TAROT_DRAFT, UNO } from './fixtures'
 import { LiveApp } from './LiveApp'
+import { MILLE_SABORDS_DRAFT, TABLE_PLAYERS } from './milleSabords'
 
 const [ALICE, BRUNO, CHLOE, DAVID] = PLAYERS.map((p) => p.id)
 
@@ -107,6 +108,34 @@ const BY_TYPE: Record<Screen['type'], Omit<AppScreen, 'type'>> = {
       moduleState('Skyjo', 'skyjo', [ALICE, BRUNO, CHLOE]),
       moduleState('Flip 7', 'flip-7', [ALICE, BRUNO, CHLOE, DAVID]),
       moduleState('1000 Sabords', 'mille-sabords', [ALICE, BRUNO, CHLOE]),
+      {
+        name: '1000 Sabords — main comptée au tour 3',
+        frame: 'phone',
+        render: () => (
+          <LiveApp
+            services={() => {
+              const services = seededServices()
+              const gameTypeId = bindModule(services, 'mille-sabords')
+              services.matchDraftRepository.save({
+                gameTypeId,
+                playerIds: TABLE_PLAYERS.map((p) => p.id),
+                rounds: [],
+                updatedAt: NOW,
+                moduleState: { moduleId: 'mille-sabords', state: MILLE_SABORDS_DRAFT },
+              })
+              return services
+            }}
+            screen={(services) =>
+              moduleScoreScreen(
+                'mille-sabords',
+                services.gameTypeRepository.getAll().find((g) => g.moduleId === 'mille-sabords')!
+                  .id,
+                TABLE_PLAYERS.map((p) => p.id),
+              )
+            }
+          />
+        ),
+      },
       moduleState('Torī Valley', 'tori-valley', [ALICE, BRUNO]),
     ],
   },

@@ -8,6 +8,7 @@ import {
   joueurActuel,
   milleSabordsModuleReducer as reducer,
   partieDeLEtat,
+  scoreManuelSaisi,
   versBrouillon,
 } from './milleSabordsModuleReducer'
 import type { MilleSabordsAction, MilleSabordsState } from './milleSabordsModuleTypes'
@@ -558,6 +559,42 @@ describe('the abandon confirmation', () => {
     const state = reducer(etatVierge(TABLE), { type: 'showAbandonConfirm' })
 
     expect(etatInitial(TABLE, versBrouillon(state)).confirmationAbandon).toBe(false)
+  })
+})
+
+describe('the full table', () => {
+  it('opens and closes over the turn without touching it', () => {
+    const avant = jouer(etatVierge(TABLE), { type: 'changeDie', de: 'gold', delta: 2 })
+    const ouvert = reducer(avant, { type: 'openTable' })
+
+    expect(ouvert.tableauOuvert).toBe(true)
+    expect(ouvert.des).toEqual(avant.des)
+    expect(reducer(ouvert, { type: 'closeTable' }).tableauOuvert).toBe(false)
+  })
+
+  it('never reaches the draft: a reload starts on the turn', () => {
+    const state = reducer(etatVierge(TABLE), { type: 'openTable' })
+
+    expect(versBrouillon(state)).not.toHaveProperty('tableauOuvert')
+    expect(etatInitial(TABLE, versBrouillon(state)).tableauOuvert).toBe(false)
+  })
+})
+
+describe('scoreManuelSaisi', () => {
+  it('is the typed score times the captain multiplier', () => {
+    const state = jouer(
+      etatVierge(TABLE),
+      { type: 'updateManualScore', value: '400' },
+      { type: 'toggleMultiplier' },
+    )
+
+    expect(scoreManuelSaisi(state)).toBe(800)
+  })
+
+  it('is undefined while the field holds no whole number', () => {
+    const state = reducer(etatVierge(TABLE), { type: 'updateManualScore', value: '' })
+
+    expect(scoreManuelSaisi(state)).toBeUndefined()
   })
 })
 

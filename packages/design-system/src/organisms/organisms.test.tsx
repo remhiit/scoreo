@@ -218,6 +218,49 @@ describe('ModuleGameActions', () => {
     expect(onEnd).toHaveBeenCalledOnce()
   })
 
+  it('pins the module primary and undo in the bottom bar, end and abandon quiet in place', () => {
+    const h = handlers()
+    const onEnd = vi.fn()
+    const onClick = vi.fn()
+    const { container } = render(
+      <ModuleGameActions
+        phase="playing"
+        labels={labels}
+        onEnd={onEnd}
+        primary={{ label: 'Record · 1 400', onClick }}
+        {...h}
+      />,
+    )
+    const bar = container.querySelector('.sc-action-bar')
+    expect(bar).not.toBeNull()
+    const record = screen.getByRole('button', { name: 'Record · 1 400' })
+    expect(bar).toContainElement(record)
+    expect(record).toHaveClass('sc-btn--fill')
+    expect(bar).toContainElement(screen.getByRole('button', { name: 'Undo' }))
+    fireEvent.click(record)
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+    fireEvent.click(screen.getByRole('button', { name: 'End' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Abandon' }))
+    expect(onClick).toHaveBeenCalledOnce()
+    expect(h.onUndo).toHaveBeenCalledOnce()
+    expect(onEnd).toHaveBeenCalledOnce()
+    expect(h.onAbandon).toHaveBeenCalledOnce()
+    expect(bar).not.toContainElement(screen.getByRole('button', { name: 'Abandon' }))
+    expect(screen.getByRole('button', { name: 'Abandon' })).toHaveClass('sc-btn--ghost')
+  })
+
+  it('disables the primary when the module says so', () => {
+    render(
+      <ModuleGameActions
+        phase="playing"
+        labels={labels}
+        primary={{ label: 'Record', onClick: vi.fn(), disabled: true }}
+        {...handlers()}
+      />,
+    )
+    expect(screen.getByRole('button', { name: 'Record' })).toBeDisabled()
+  })
+
   it('pins save full width in the bottom bar once finished, undo and extras under it', () => {
     const h = { onUndo: vi.fn(), onSave: vi.fn() }
     const { container } = render(

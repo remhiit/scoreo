@@ -24,13 +24,16 @@ const route = (matchId?: string) =>
 
 const seed = { players: PLAYERS, gameTypes: [SABORDS_GAME_TYPE], matches: SABORDS_MATCHES }
 
-/** The scoreboard, present on every playing screen. */
-const scoreboard = (page: Page) => page.getByRole('region', { name: 'Tableau de bord' })
+/**
+ * The score strip, present on every playing screen at every width — the full
+ * table is left out on a phone (#698).
+ */
+const strip = (page: Page) => page.getByRole('region', { name: 'Scores' })
 
 test.describe('1000 Sabords module', () => {
   test('a fresh game, on the calculator tab', async ({ page }) => {
     await openApp(page, route(), seed)
-    await expectScreenshot(page, scoreboard(page), 'sabords-calc-empty.png')
+    await expectScreenshot(page, strip(page), 'sabords-calc-empty.png')
   })
 
   test('the quick-entry tab', async ({ page }) => {
@@ -43,12 +46,16 @@ test.describe('1000 Sabords module', () => {
     )
   })
 
-  // Four moves in: every total non-zero, Mei on turn, round 2 badge.
+  // Four moves in: every total non-zero, Mei on turn, round 2 badge (the round being played).
   test('a game in progress, restored from a stored match', async ({ page }) => {
     await openApp(page, route(SABORDS_IN_PROGRESS_ID), seed)
     // The exact total, not a loose \d+: a grid that failed to restore renders a
     // perfectly plausible empty scoreboard, and the baseline would bless it.
-    await expectScreenshot(page, page.getByText('4500', { exact: true }), 'sabords-in-progress.png')
+    await expectScreenshot(
+      page,
+      strip(page).getByText('4500', { exact: true }),
+      'sabords-in-progress.png',
+    )
   })
 
   // Akira crossed 6000 on the seventh move and the round completed, so the
@@ -73,7 +80,7 @@ test.describe('1000 Sabords module, dark host', () => {
     await openApp(page, route(SABORDS_IN_PROGRESS_ID), { ...seed, flavor: 'mocha' })
     await expectScreenshot(
       page,
-      page.getByText('4500', { exact: true }),
+      strip(page).getByText('4500', { exact: true }),
       'sabords-in-progress-dark.png',
     )
   })

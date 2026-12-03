@@ -96,7 +96,7 @@ export const TEMPLATE_STORIES: Story[] = [
     layer: 'templates',
     covers: ['WideLayout', 'Columns', 'Column'],
     usage:
-      'La colonne large (1100 px) d’un module, et deux régions côte à côte à partir de 900 px de large, empilées en dessous.',
+      'La colonne large (1100 px) d’un module, et deux régions côte à côte à partir de 900 px de large, empilées en dessous. `wideOnly` retire une colonne sous 900 px, quand son contenu y reste à un tap (un tableau complet dans une `Sheet`) et ferait sinon passer l’autre sous la ligne de flottaison.',
     variants: [
       {
         name: 'Tableau et tour en cours',
@@ -109,6 +109,23 @@ export const TEMPLATE_STORIES: Story[] = [
               <Column label="Tour en cours">
                 <Panel title="Tour de Chloé" trailing={<Badge tone="accent">Manche 3</Badge>}>
                   <Text>Comptez les cartes retournées.</Text>
+                </Panel>
+              </Column>
+            </Columns>
+          </WideLayout>
+        ),
+      },
+      {
+        name: 'Tableau seulement sur grand écran (wideOnly)',
+        render: () => (
+          <WideLayout>
+            <Columns>
+              <Column label="Tableau des scores" wideOnly>
+                <Standings />
+              </Column>
+              <Column label="Tour en cours">
+                <Panel title="Tour de Chloé" trailing={<Badge tone="accent">Manche 3</Badge>}>
+                  <Text>Le tableau n’apparaît qu’à partir de 900 px de large.</Text>
                 </Panel>
               </Column>
             </Columns>

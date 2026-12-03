@@ -50,6 +50,7 @@ pnpm --filter scoreo exec playwright test e2e/rename-player.spec.ts
 | Modules            | Score a match on a module, reopen it from History                                           | `module-score.spec.ts`             |
 | Modules            | Leave a module through its exit bar                                                         | `module-exit-bar.spec.ts`          |
 | Modules            | A module's styles don't leak into Scoreo                                                    | `module-style-isolation.spec.ts`   |
+| Modules            | Play a 1000 Sabords turn on a phone without scrolling                                       | `mille-sabords-turn.spec.ts`       |
 | Design system      | Select chevron follows the theme                                                            | `select-chevron-theme.spec.ts`     |
 | Design system      | Body uses the design-system font stack                                                      | `theme-font-family.spec.ts`        |
 

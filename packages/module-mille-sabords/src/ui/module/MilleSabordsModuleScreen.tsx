@@ -11,7 +11,9 @@ import {
   NumberField,
   Panel,
   Score,
+  ScoreStrip,
   Select,
+  Sheet,
   Stack,
   StandingsCard,
   StandingsGrid,
@@ -34,6 +36,7 @@ import {
   etatInitial,
   milleSabordsModuleReducer,
   partieDeLEtat,
+  scoreManuelSaisi,
   versBrouillon,
 } from './milleSabordsModuleReducer'
 import type {
@@ -129,18 +132,19 @@ export default function MilleSabordsModuleScreen({
   return (
     <ModuleRoot>
       <WideLayout>
-        <Stack direction="row" justify="end">
-          <BadgeManche state={state} partie={partie} />
-        </Stack>
-
         {estFinie(state, partie) ? (
-          <EcranFin
-            state={state}
-            partie={partie}
-            noms={noms}
-            dispatch={dispatch}
-            onEnregistrer={enregistrer}
-          />
+          <>
+            <Stack direction="row" justify="end">
+              <Badge tone="warning">🏁 Partie terminée</Badge>
+            </Stack>
+            <EcranFin
+              state={state}
+              partie={partie}
+              noms={noms}
+              dispatch={dispatch}
+              onEnregistrer={enregistrer}
+            />
+          </>
         ) : (
           <EcranJeu state={state} partie={partie} noms={noms} dispatch={dispatch} />
         )}
@@ -173,16 +177,16 @@ export default function MilleSabordsModuleScreen({
   )
 }
 
-function BadgeManche({ state, partie }: { state: MilleSabordsState; partie: Partie }) {
-  if (state.finDemandee || partie.estTerminee()) {
-    return <Badge tone="warning">🏁 Partie terminée</Badge>
-  }
-  if (partie.dernierTour) return <Badge tone="warning">⚠️ Dernier tour !</Badge>
-
-  const enCours = state.historique.length % state.joueurs.length > 0
-  const manche = Math.max(1, partie.mancheActuelle() + (enCours ? 1 : 0))
-  return <Badge>Tour {manche}</Badge>
+/**
+ * Where the game stands, for the score strip: the round being played — « Tour 3 »
+ * as soon as the third starts — or the warning that it is the last one.
+ */
+function etatManche(partie: Partie): { label: string; tone: 'neutral' | 'warning' } {
+  if (partie.dernierTour) return { label: '⚠️ Dernier tour !', tone: 'warning' }
+  return { label: `Tour ${partie.mancheActuelle() + 1}`, tone: 'neutral' }
 }
+
+const POINTS = new Intl.NumberFormat('fr-FR')
 
 interface VueProps {
   state: MilleSabordsState
@@ -199,43 +203,102 @@ const ONGLETS: { value: MilleSabordsTab; label: string }[] = [
 function EcranJeu(props: VueProps) {
   const { state, partie, noms, dispatch } = props
   const index = partie.indexJoueurActuel
+  const totaux = state.joueurs.map((_, i) => partie.totalJoueur(i))
+  const totalMax = Math.max(0, ...totaux)
+  const manche = etatManche(partie)
 
   return (
-    <Columns>
-      <Column label="Tableau de bord">
+    <>
+      <Columns>
+        {/* On a phone the turn comes first; the full table is in the sheet. */}
+        <Column label="Tableau de bord" wideOnly>
+          <Tableau state={state} partie={partie} noms={noms} />
+        </Column>
+
+        <Column label="Tour en cours">
+          <ScoreStrip
+            ariaLabel="Scores"
+            turnLabel="Au tour de"
+            current={noms[index]}
+            round={manche.label}
+            roundTone={manche.tone}
+            players={noms.map((nom, i) => ({
+              key: state.joueurs[i],
+              name: nom,
+              total: String(totaux[i]),
+            }))}
+            currentIndex={index}
+            // Every player at the top, as the table's `leading` tone marks them.
+            leaderIndexes={
+              totalMax > 0 ? totaux.flatMap((total, i) => (total === totalMax ? [i] : [])) : []
+            }
+            tableLabel="Voir le tableau des tours"
+            onOpenTable={() => dispatch({ type: 'openTable' })}
+          />
+
+          <Tabs
+            ariaLabel="Mode de saisie"
+            options={ONGLETS}
+            value={state.tab}
+            onChange={(tab) => dispatch({ type: 'selectTab', tab })}
+          />
+
+          {state.tab === 'calc' ? (
+            <OngletCalcul state={state} dispatch={dispatch} />
+          ) : (
+            <OngletManuel state={state} dispatch={dispatch} />
+          )}
+
+          <ModuleGameActions
+            phase="playing"
+            labels={GAME_ACTION_LABELS}
+            primary={boutonValider(state, dispatch)}
+            undoDisabled={state.historique.length === 0}
+            onUndo={() => dispatch({ type: 'undoLast' })}
+            onEnd={() => dispatch({ type: 'requestEnd' })}
+            endDisabled={state.historique.length === 0}
+            onAbandon={() => dispatch({ type: 'showAbandonConfirm' })}
+          />
+        </Column>
+      </Columns>
+
+      <Sheet
+        open={state.tableauOuvert}
+        title="Tableau des tours"
+        onClose={() => dispatch({ type: 'closeTable' })}
+      >
         <Tableau state={state} partie={partie} noms={noms} />
-        <ModuleGameActions
-          phase="playing"
-          labels={GAME_ACTION_LABELS}
-          undoDisabled={state.historique.length === 0}
-          onUndo={() => dispatch({ type: 'undoLast' })}
-          onEnd={() => dispatch({ type: 'requestEnd' })}
-          endDisabled={state.historique.length === 0}
-          onAbandon={() => dispatch({ type: 'showAbandonConfirm' })}
-        />
-      </Column>
-
-      <Column label="Tour en cours">
-        <Stack gap={1} align="center">
-          <Text variant="label">Au tour de</Text>
-          <Text variant="heading">{noms[index]}</Text>
-        </Stack>
-
-        <Tabs
-          ariaLabel="Mode de saisie"
-          options={ONGLETS}
-          value={state.tab}
-          onChange={(tab) => dispatch({ type: 'selectTab', tab })}
-        />
-
-        {state.tab === 'calc' ? (
-          <OngletCalcul state={state} dispatch={dispatch} />
-        ) : (
-          <OngletManuel state={state} dispatch={dispatch} />
-        )}
-      </Column>
-    </Columns>
+      </Sheet>
+    </>
   )
+}
+
+/**
+ * The pinned button that records the turn, carrying what it will record: the
+ * worth of the hand in the calculator, the typed score in quick entry. Nothing
+ * to record — no die counted, no whole number typed — and it stays disabled.
+ */
+function boutonValider(state: MilleSabordsState, dispatch: Dispatch) {
+  if (state.tab === 'calc') {
+    if (totalDes(state.des) === 0) {
+      return { label: 'Valider le score', disabled: true, onClick: () => {} }
+    }
+    const resultat = calculerScore(state.des, state.carte)
+    return {
+      label: resultat.ileCranes
+        ? 'Valider · ☠️ Île de la Tête de Mort'
+        : `Valider · ${POINTS.format(resultat.score)} pts`,
+      onClick: () => dispatch({ type: 'submitCalcScore' }),
+    }
+  }
+  const saisi = scoreManuelSaisi(state)
+  if (saisi === undefined) {
+    return { label: 'Valider le score', disabled: true, onClick: () => {} }
+  }
+  return {
+    label: `Valider · ${POINTS.format(saisi)} pts`,
+    onClick: () => dispatch({ type: 'submitManualScore' }),
+  }
 }
 
 function OngletCalcul({ state, dispatch }: { state: MilleSabordsState; dispatch: Dispatch }) {
@@ -266,10 +329,6 @@ function OngletCalcul({ state, dispatch }: { state: MilleSabordsState; dispatch:
       </Stack>
 
       <StatusLine tone={total === 8 ? 'success' : 'warning'}>{total} / 8 dés</StatusLine>
-
-      <Button width="full" onClick={() => dispatch({ type: 'submitCalcScore' })}>
-        Valider le score
-      </Button>
 
       {info !== undefined && (
         <Text variant="hint" block>
@@ -336,7 +395,6 @@ function OngletManuel({ state, dispatch }: { state: MilleSabordsState; dispatch:
             label="Remettre le score à zéro"
             onClick={() => dispatch({ type: 'resetManualScore' })}
           />
-          <Button onClick={() => dispatch({ type: 'submitManualScore' })}>Valider</Button>
         </Stack>
       </Stack>
 

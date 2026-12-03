@@ -40,6 +40,7 @@
 @import './molecules/FormRow.css';
 @import './molecules/DetailList.css';
 @import './molecules/StatusLine.css';
+@import './molecules/ScoreStrip.css';
 @import './molecules/FilterBar.css';
 @import './molecules/EmptyState.css';
 @import './molecules/BulletList.css';
