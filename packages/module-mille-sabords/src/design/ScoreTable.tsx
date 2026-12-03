@@ -1,4 +1,5 @@
 import './ScoreTable.css'
+import { formatPoints } from './points'
 
 /** How a coup reads in the grid: a plain score, a blank hand, a loss, an island. */
 export type CellTone = 'default' | 'zero' | 'negative' | 'island'
@@ -95,7 +96,7 @@ export function ScoreTable({
                 key={players[index]?.key ?? index}
                 className={`ms-total ms-total--${total.tone ?? 'default'}`}
               >
-                {total.value}
+                {formatPoints(total.value)}
               </td>
             ))}
           </tr>

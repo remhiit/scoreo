@@ -182,8 +182,10 @@ describe('MilleSabordsModuleScreen', () => {
     cleanup()
     render(ecran)
 
-    expect(screen.getByRole('row', { name: /Tour 1/ }).textContent).toContain('1300')
-    expect(screen.getByRole('row', { name: /Total/ }).textContent).toContain('1300')
+    // Thousands set apart by a space, in the grid as on the strip.
+    expect(screen.getByRole('row', { name: /Tour 1/ }).textContent).toContain('1\u202f300')
+    expect(screen.getByRole('row', { name: /Total/ }).textContent).toContain('1\u202f300')
+    expect(screen.getByRole('region', { name: 'Scores' }).textContent).toContain('1\u202f300')
   })
 
   it.each([

@@ -83,7 +83,8 @@ describe('ScoreTable', () => {
     expect(screen.getByRole('columnheader', { name: 'Anne' }).className).toBe('')
     expect(screen.getByText('0', { selector: 'tbody td' }).className).toBe('ms-cell ms-cell--zero')
     expect(screen.getByTitle('4 crânes').className).toBe('ms-cell ms-cell--island')
-    expect(screen.getByText('6100').className).toBe('ms-total ms-total--over')
+    // Thousands set apart, French style (a narrow no-break space).
+    expect(screen.getByText(/^6\s100$/).className).toBe('ms-total ms-total--over')
     expect(screen.queryByText('Aucun coup')).toBeNull()
   })
 
