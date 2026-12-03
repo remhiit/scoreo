@@ -47,6 +47,8 @@ import type {
 import { CRANES_ILE_RAPIDE, GROUPES_RAPIDES, INFOS_CARTE } from './scoresRapides'
 import {
   DieCounter,
+  formatPoints,
+  formatPointsIn,
   ModuleRoot,
   ScorePreview,
   ScoreTable,
@@ -186,8 +188,6 @@ function etatManche(partie: Partie): { label: string; tone: 'neutral' | 'warning
   return { label: `Tour ${partie.mancheActuelle() + 1}`, tone: 'neutral' }
 }
 
-const POINTS = new Intl.NumberFormat('fr-FR')
-
 interface VueProps {
   state: MilleSabordsState
   partie: Partie
@@ -225,7 +225,7 @@ function EcranJeu(props: VueProps) {
             players={noms.map((nom, i) => ({
               key: state.joueurs[i],
               name: nom,
-              total: String(totaux[i]),
+              total: formatPoints(totaux[i]),
             }))}
             currentIndex={index}
             // Every player at the top, as the table's `leading` tone marks them.
@@ -287,7 +287,7 @@ function boutonValider(state: MilleSabordsState, dispatch: Dispatch) {
     return {
       label: resultat.ileCranes
         ? 'Valider · ☠️ Île de la Tête de Mort'
-        : `Valider · ${POINTS.format(resultat.score)} pts`,
+        : `Valider · ${formatPoints(resultat.score)} pts`,
       onClick: () => dispatch({ type: 'submitCalcScore' }),
     }
   }
@@ -296,7 +296,7 @@ function boutonValider(state: MilleSabordsState, dispatch: Dispatch) {
     return { label: 'Valider le score', disabled: true, onClick: () => {} }
   }
   return {
-    label: `Valider · ${POINTS.format(saisi)} pts`,
+    label: `Valider · ${formatPoints(saisi)} pts`,
     onClick: () => dispatch({ type: 'submitManualScore' }),
   }
 }
@@ -338,9 +338,9 @@ function OngletCalcul({ state, dispatch }: { state: MilleSabordsState; dispatch:
 
       {resultat !== undefined && (
         <ScorePreview
-          score={`${resultat.ileCranes ? '☠️ ' : ''}${resultat.score} pts`}
+          score={`${resultat.ileCranes ? '☠️ ' : ''}${formatPoints(resultat.score)} pts`}
           tone={previewTone(resultat.score, resultat.ileCranes)}
-          details={resultat.details}
+          details={formatPointsIn(resultat.details)}
         >
           {resultat.magiquePirate && (
             <Stack align="center">
@@ -350,7 +350,7 @@ function OngletCalcul({ state, dispatch }: { state: MilleSabordsState; dispatch:
           {resultat.ileCranes && (
             <StatusLine
               tone="danger"
-              details={[`Chaque adversaire perdra ${-resultat.penaliteIle} pts`]}
+              details={[`Chaque adversaire perdra ${formatPoints(-resultat.penaliteIle)} pts`]}
             >
               ☠️ Île de la Tête de Mort
             </StatusLine>
@@ -430,7 +430,7 @@ function OngletManuel({ state, dispatch }: { state: MilleSabordsState; dispatch:
               key={cranes}
               variant="danger"
               size="sm"
-              title={`-${cranes * 100} pts pour chaque adversaire`}
+              title={`${formatPoints(-cranes * 100)} pts pour chaque adversaire`}
               onClick={() => dispatch({ type: 'quickSkullIsland', cranes })}
             >
               {`${cranes}💀`}
@@ -498,20 +498,28 @@ function celluleCoup(coup: EvenementCoup | undefined): ScoreCell {
   switch (coup.type) {
     case 'ile':
       return {
-        text: `☠️ (${coup.penaliteParAdversaire})`,
+        text: `☠️ (${formatPoints(coup.penaliteParAdversaire)})`,
         tone: 'island',
-        title: `☠️ ${coup.nombreCranes} crânes → ${coup.penaliteParAdversaire} pts par adversaire`,
+        title: `☠️ ${coup.nombreCranes} crânes → ${formatPoints(coup.penaliteParAdversaire)} pts par adversaire`,
       }
     case 'manuel':
       return {
-        text: String(coup.score),
+        text: formatPoints(coup.score),
         tone: tonCellule(coup.score),
-        title: `Saisie : ${coup.scoreEntre}${coup.multiplicateur > 1 ? ` ×${coup.multiplicateur}` : ''}`,
+        title: `Saisie : ${formatPoints(coup.scoreEntre)}${coup.multiplicateur > 1 ? ` ×${coup.multiplicateur}` : ''}`,
       }
     case 'calculateur':
       return coup.ileCranes
-        ? { text: `☠️ (${coup.penaliteIle})`, tone: 'island', title: coup.details }
-        : { text: String(coup.score), tone: tonCellule(coup.score), title: coup.details }
+        ? {
+            text: `☠️ (${formatPoints(coup.penaliteIle)})`,
+            tone: 'island',
+            title: formatPointsIn(coup.details),
+          }
+        : {
+            text: formatPoints(coup.score),
+            tone: tonCellule(coup.score),
+            title: formatPointsIn(coup.details),
+          }
   }
 }
 
@@ -538,7 +546,7 @@ function EcranFin({
       }`}
       trailing={<Icon name={partie.magiquePirate ? 'sparkles' : 'trophy'} size="lg" />}
     >
-      <Score size="xl" tone="accent">{`${vainqueur.score} points`}</Score>
+      <Score size="xl" tone="accent">{`${formatPoints(vainqueur.score)} points`}</Score>
 
       <StandingsGrid ariaLabel="Classement final">
         {classement.map((joueur, rang) => (
@@ -546,7 +554,7 @@ function EcranFin({
             key={joueur.nom}
             rank={EMOJIS_RANG[rang]}
             name={noms[joueur.indexCouleur]}
-            total={`${joueur.score} pts`}
+            total={`${formatPoints(joueur.score)} pts`}
             lead={rang === 0}
           />
         ))}

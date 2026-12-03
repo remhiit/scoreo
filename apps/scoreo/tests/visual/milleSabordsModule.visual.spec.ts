@@ -51,11 +51,7 @@ test.describe('1000 Sabords module', () => {
     await openApp(page, route(SABORDS_IN_PROGRESS_ID), seed)
     // The exact total, not a loose \d+: a grid that failed to restore renders a
     // perfectly plausible empty scoreboard, and the baseline would bless it.
-    await expectScreenshot(
-      page,
-      strip(page).getByText('4500', { exact: true }),
-      'sabords-in-progress.png',
-    )
+    await expectScreenshot(page, strip(page).getByText(/^4\s500$/), 'sabords-in-progress.png')
   })
 
   // Akira crossed 6000 on the seventh move and the round completed, so the
@@ -64,7 +60,7 @@ test.describe('1000 Sabords module', () => {
     await openApp(page, route(SABORDS_FINISHED_ID), seed)
     // The winner's exact total, for the same reason: a history that failed to
     // restore would render a plausible end screen with everyone at zero.
-    await expectScreenshot(page, page.getByText('6500 points'), 'sabords-finished.png')
+    await expectScreenshot(page, page.getByText(/^6\s500 points$/), 'sabords-finished.png')
   })
 })
 
@@ -78,10 +74,6 @@ test.describe('1000 Sabords module, dark host', () => {
 
   test('a game in progress', async ({ page }) => {
     await openApp(page, route(SABORDS_IN_PROGRESS_ID), { ...seed, flavor: 'mocha' })
-    await expectScreenshot(
-      page,
-      strip(page).getByText('4500', { exact: true }),
-      'sabords-in-progress-dark.png',
-    )
+    await expectScreenshot(page, strip(page).getByText(/^4\s500$/), 'sabords-in-progress-dark.png')
   })
 })

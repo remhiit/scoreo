@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DieCounter } from './DieCounter'
 import { ModuleRoot } from './ModuleRoot'
 import { ScorePreview } from './ScorePreview'
+import { formatPointsIn } from './points'
 import { ScoreTable } from './ScoreTable'
 
 afterEach(cleanup)
@@ -83,7 +84,8 @@ describe('ScoreTable', () => {
     expect(screen.getByRole('columnheader', { name: 'Anne' }).className).toBe('')
     expect(screen.getByText('0', { selector: 'tbody td' }).className).toBe('ms-cell ms-cell--zero')
     expect(screen.getByTitle('4 crânes').className).toBe('ms-cell ms-cell--island')
-    expect(screen.getByText('6100').className).toBe('ms-total ms-total--over')
+    // Thousands set apart, French style (a narrow no-break space).
+    expect(screen.getByText(/^6\s100$/).className).toBe('ms-total ms-total--over')
     expect(screen.queryByText('Aucun coup')).toBeNull()
   })
 
@@ -101,5 +103,16 @@ describe('ScoreTable', () => {
     )
 
     expect(screen.getByText('Aucun coup').getAttribute('colspan')).toBe('3')
+  })
+})
+
+describe('formatPointsIn', () => {
+  it('sets thousands apart inside an engine sentence, signs kept', () => {
+    expect(formatPointsIn('👑 Capitaine: -800 × 2 = -1600 pts par adversaire')).toBe(
+      '👑 Capitaine: -800 × 2 = -1\u202f600 pts par adversaire',
+    )
+    expect(formatPointsIn('3× 💎 = 300 · Coffre plein = 500')).toBe(
+      '3× 💎 = 300 · Coffre plein = 500',
+    )
   })
 })

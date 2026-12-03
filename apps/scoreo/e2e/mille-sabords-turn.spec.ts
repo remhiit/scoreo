@@ -50,11 +50,11 @@ test.describe('on a phone', () => {
     await record.click()
 
     await expect(strip).toContainText(bob)
-    await expect(strip.getByRole('listitem').first()).toContainText('1600')
+    await expect(strip.getByRole('listitem').first()).toContainText(/1\s600/)
 
     await page.getByRole('button', { name: 'Voir le tableau des tours' }).click()
     const sheet = page.getByRole('dialog', { name: 'Tableau des tours' })
-    await expect(sheet.getByRole('row', { name: /Tour 1/ })).toContainText('1600')
+    await expect(sheet.getByRole('row', { name: /Tour 1/ })).toContainText(/1\s600/)
     await page.keyboard.press('Escape')
     await expect(sheet).toBeHidden()
     // The backdrop closes it too: tapped above the sheet, over the turn.

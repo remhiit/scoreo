@@ -2,6 +2,7 @@ import { StatusLine } from '@scoreboards/design-system'
 import {
   ModuleRoot,
   ScorePreview,
+  formatPoints,
   ScoreTable,
   type ScoreTableProps,
 } from '../../../../packages/module-mille-sabords/src/design'
@@ -26,7 +27,7 @@ const ROUNDS: ScoreTableProps['rounds'] = [
   {
     label: 'Tour 1',
     cells: [
-      { text: '1100', title: '3× 💎 = 300 · Coffre plein = 500' },
+      { text: formatPoints(1100), title: '3× 💎 = 300 · Coffre plein = 500' },
       { text: '0', tone: 'zero' },
       { text: '400' },
     ],
@@ -36,10 +37,13 @@ const ROUNDS: ScoreTableProps['rounds'] = [
     cells: [
       { text: '-500', tone: 'negative', title: 'Défaite au combat' },
       { text: '☠️ -300', tone: 'island', title: 'Île de la tête de mort' },
-      { text: '2000' },
+      { text: formatPoints(2000) },
     ],
   },
-  { label: 'Tour 3', cells: [{ text: '3800' }, { text: '600' }, { text: '1500' }] },
+  {
+    label: 'Tour 3',
+    cells: [{ text: formatPoints(3800) }, { text: '600' }, { text: formatPoints(1500) }],
+  },
 ]
 
 const TOTALS: ScoreTableProps['totals'] = [
@@ -72,7 +76,7 @@ export const MILLE_SABORDS_PIECES: PieceModule = {
           name: 'Points',
           render: () => (
             <ScorePreview
-              score="1100 pts"
+              score={`${formatPoints(1100)} pts`}
               tone="positive"
               details={'3× 💎 = 300\nBrelan de singes = 100\nCoffre plein = 500'}
             />
@@ -125,7 +129,10 @@ export const MILLE_SABORDS_PIECES: PieceModule = {
               currentIndex={2}
               rounds={[
                 ...ROUNDS,
-                { label: 'Tour 4', cells: [{ text: '2000' }, { text: '400' }, { text: '' }] },
+                {
+                  label: 'Tour 4',
+                  cells: [{ text: formatPoints(2000) }, { text: '400' }, { text: '' }],
+                },
               ]}
               totals={[{ value: 6400, tone: 'over' }, { value: 700 }, { value: 3900 }]}
             />
