@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { cx } from '../cx'
 
 /**
  * The capped, padded column an `<ImmersiveTemplate>`'s content is laid in — what
@@ -18,10 +19,23 @@ export function Columns({ children }: { children: ReactNode }) {
   return <div className="sc-columns">{children}</div>
 }
 
-/** One column of `<Columns>`: a region landmark named after what it holds. */
-export function Column({ label, children }: { label: string; children: ReactNode }) {
+/**
+ * One column of `<Columns>`: a region landmark named after what it holds.
+ * `wideOnly` keeps it off narrow screens, for a column whose content is also a
+ * tap away there (e.g. a full table opened in a `<Sheet>`) and would otherwise
+ * push the other one below the fold.
+ */
+export function Column({
+  label,
+  wideOnly = false,
+  children,
+}: {
+  label: string
+  wideOnly?: boolean
+  children: ReactNode
+}) {
   return (
-    <section className="sc-column" aria-label={label}>
+    <section className={cx('sc-column', wideOnly && 'sc-column--wide-only')} aria-label={label}>
       {children}
     </section>
   )

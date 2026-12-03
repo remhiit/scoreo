@@ -24,6 +24,16 @@ function versEntier(valeur: string): number | undefined {
   return /^-?\d+$/.test(valeur) ? Number(valeur) : undefined
 }
 
+/**
+ * What the quick-entry field would record, multiplier included — the number
+ * the button that records it shows. `undefined` while the field holds no
+ * whole number.
+ */
+export function scoreManuelSaisi(state: MilleSabordsState): number | undefined {
+  const saisi = versEntier(state.scoreManuel)
+  return saisi === undefined ? undefined : saisi * state.multiplicateur
+}
+
 export function etatVierge(playerIds: readonly string[]): MilleSabordsState {
   return {
     joueurs: [...playerIds],
@@ -31,6 +41,7 @@ export function etatVierge(playerIds: readonly string[]): MilleSabordsState {
     tab: 'calc',
     finDemandee: false,
     confirmationAbandon: false,
+    tableauOuvert: false,
     ...TOUR_VIERGE,
   }
 }
@@ -123,6 +134,7 @@ export function etatInitial(
     multiplicateur: restaure.multiplicateur,
     finDemandee: restaure.finDemandee,
     confirmationAbandon: false,
+    tableauOuvert: false,
   }
 }
 
@@ -255,5 +267,11 @@ export function milleSabordsModuleReducer(
 
     case 'dismissAbandonConfirm':
       return { ...state, confirmationAbandon: false }
+
+    case 'openTable':
+      return { ...state, tableauOuvert: true }
+
+    case 'closeTable':
+      return { ...state, tableauOuvert: false }
   }
 }

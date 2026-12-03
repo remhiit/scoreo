@@ -16,24 +16,45 @@ restaurée.
 
 ## L'écran de jeu
 
-Deux colonnes : le tableau de bord à gauche, le tour en cours à droite. En tête, le nom du jeu et un
-badge qui dit où en est la partie — **Tour N**, **⚠️ Dernier tour !** une fois les 6000 points
-franchis, ou **🏁 Partie terminée**.
+Pensé pour se jouer sur un téléphone **sans défiler** : le tour vient d'abord, le tableau complet est
+à un tap.
 
-### Le tableau de bord
+### La bande des scores
 
-Une ligne par manche, une colonne par joueur, le score du coup dans chaque cellule et le total en
-bas. Les cellules se teintent selon ce qui s'est passé : un tour à zéro, une pénalité négative, une
-Île de la Tête de Mort. Le meneur est mis en avant, et le franchissement des 6000 points aussi.
+En tête de l'écran, deux lignes :
 
-Trois actions dessous, celles que partagent tous les modules de comptage (organisme `ModuleGameActions`
-du design system, icônes du jeu fermé) :
+- **Au tour de** suivi du joueur qui joue, et un badge qui dit où en est la partie : **Tour N**, le
+  numéro du tour en cours (**Tour 3** dès que le troisième commence), puis **⚠️ Dernier tour !** une
+  fois les 6000 points franchis ;
+- le total de chaque joueur : celui dont c'est le tour est teinté, le meneur bordé de la couleur
+  d'accent.
 
-| Bouton | Ce qu'il fait |
-|---|---|
-| Annuler le coup | Retire le dernier coup joué. La partie est rejouée depuis son journal pour recalculer les totaux |
-| Terminer la partie | Arrête la partie avant les 6000 points, quand la table décide d'en rester là |
-| Abandonner | Jette la partie en cours, après confirmation. Rien n'est enregistré dans Scoreo |
+Le bouton au bout de la ligne des totaux ouvre le **tableau des tours** dans une feuille, par-dessus
+le tour, qui se ferme en touchant le fond ou avec Échap.
+
+### Le tableau des tours
+
+Une ligne par tour, une colonne par joueur, le score du coup dans chaque cellule et le total en bas.
+Les cellules se teintent selon ce qui s'est passé : un tour à zéro, une pénalité négative, une Île de
+la Tête de Mort. Le meneur est mis en avant, et le franchissement des 6000 points aussi.
+
+Sur un téléphone, il s'ouvre depuis la bande. Sur grand écran (900 px et plus), il reste aussi
+affiché en permanence dans la colonne de gauche, le tour occupant celle de droite.
+
+### Valider, annuler, terminer
+
+Le bouton **Valider** reste épinglé en bas de l'écran et porte ce qu'il va enregistrer : la valeur de
+la main dans le calculateur (**Valider · 1 400 pts**), le score saisi en saisie rapide. Il reste grisé
+tant qu'aucun dé n'est compté. À côté, le bouton **↶ Annuler le coup** retire le dernier coup joué ;
+la partie est rejouée depuis son journal pour recalculer les totaux.
+
+Deux décisions qui ne se prennent qu'une fois par partie ferment l'écran, en rangée discrète sous le
+tour (organisme `ModuleGameActions` du design system, partagé par tous les modules de comptage) :
+
+| Bouton             | Ce qu'il fait                                                                   |
+| ------------------ | ------------------------------------------------------------------------------- |
+| Terminer la partie | Arrête la partie avant les 6000 points, quand la table décide d'en rester là    |
+| Abandonner         | Jette la partie en cours, après confirmation. Rien n'est enregistré dans Scoreo |
 
 Rendre la main à Scoreo **sans rien perdre** — la partie reprend où elle en était — se fait avec le
 ✕ de la barre du module, en tête d'écran : c'est l'hôte qui le dessine, identique pour tous les
@@ -42,7 +63,7 @@ modules, et il ne jette jamais le brouillon (voir l'ADR-0034,
 
 ### Le tour en cours
 
-Le joueur dont c'est le tour est annoncé en haut. Deux onglets, deux façons de compter le même tour.
+Deux onglets sous la bande, deux façons de compter le même tour.
 
 #### 🎲 Calculateur
 
@@ -51,7 +72,7 @@ Le joueur dont c'est le tour est annoncé en haut. Deux onglets, deux façons de
    perroquet, sabre.
 3. Le score se calcule en direct, avec son détail, et un rappel indique combien de dés sont posés
    sur les 8 attendus.
-4. **Valider le score** enregistre le tour et passe au joueur suivant.
+4. **Valider · N pts**, en bas de l'écran, enregistre le tour et passe au joueur suivant.
 
 #### ✏️ Saisie rapide
 
@@ -60,14 +81,14 @@ Pour les tables qui comptent plus vite que l'application.
 1. Taper le score, ou l'assembler avec les **boutons de scores fréquents**.
 2. **🎩 ×2** applique le multiplicateur du capitaine ; il se retire d'un clic.
 3. **🗑** remet le score à zéro.
-4. **Valider** enregistre le tour.
+4. **Valider · N pts**, en bas de l'écran, enregistre le tour (multiplicateur compris).
 
 Le groupe **☠️ Île de la Tête de Mort** enregistre en un bouton un tour qui inflige la pénalité aux
 adversaires : choisir le nombre de crânes, la pénalité est appliquée à chacun d'eux.
 
 ## L'écran de fin
 
-Il remplace l'écran de jeu dès que la partie est finie — 6000 points franchis et dernier tour joué,
+Le badge **🏁 Partie terminée** en tête, il remplace l'écran de jeu dès que la partie est finie — 6000 points franchis et dernier tour joué,
 Magie Pirate, ou fin demandée par la table.
 
 Il affiche le vainqueur, son score et le classement complet. **Enregistrer la partie**, pleine

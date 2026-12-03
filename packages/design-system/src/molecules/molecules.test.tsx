@@ -8,6 +8,7 @@ import { List, ListRow } from './ListRow'
 import { SegmentedControl, TabPanel, Tabs } from './SegmentedControl'
 import { StandingsCard } from './StandingsCard'
 import { StatRow } from './StatRow'
+import { ScoreStrip } from './ScoreStrip'
 import { StatusLine } from './StatusLine'
 
 describe('ListRow', () => {
@@ -191,5 +192,43 @@ describe('BulletList', () => {
     expect(container.querySelector('ul.sc-bullets')).not.toBeNull()
     expect(screen.getAllByRole('listitem')).toHaveLength(2)
     expect(screen.getByText('Théo')).toBeInTheDocument()
+  })
+})
+
+describe('ScoreStrip', () => {
+  const props = {
+    ariaLabel: 'Scores',
+    turnLabel: 'Turn of',
+    current: 'Alice',
+    round: 'Round 3',
+    players: [
+      { key: 'a', name: 'Alice', total: '1500' },
+      { key: 'b', name: 'Bruno', total: '0' },
+      { key: 'c', name: 'Chloé', total: '2600' },
+    ],
+    currentIndex: 0,
+    leaderIndex: 2,
+    tableLabel: 'Show the table',
+  }
+
+  it('says whose turn it is and every total, current tinted and leader bordered', () => {
+    render(<ScoreStrip {...props} onOpenTable={() => {}} />)
+    const strip = screen.getByRole('region', { name: 'Scores' })
+    expect(strip).toHaveTextContent('Turn of')
+    expect(strip).toHaveTextContent('Round 3')
+    const items = within(strip).getAllByRole('listitem')
+    expect(items).toHaveLength(3)
+    expect(items[0]).toHaveClass('sc-strip__player--current')
+    expect(items[0]).toHaveAttribute('aria-current', 'true')
+    expect(items[2]).toHaveClass('sc-strip__player--leader')
+    expect(items[1]).not.toHaveClass('sc-strip__player--leader')
+    expect(items[2]).toHaveTextContent('2600')
+  })
+
+  it('opens the full table from its icon button', () => {
+    const onOpenTable = vi.fn()
+    render(<ScoreStrip {...props} onOpenTable={onOpenTable} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Show the table' }))
+    expect(onOpenTable).toHaveBeenCalledOnce()
   })
 })

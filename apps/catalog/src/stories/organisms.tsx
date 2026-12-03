@@ -335,7 +335,7 @@ export const ORGANISM_STORIES: Story[] = [
     layer: 'organisms',
     covers: ['ModuleGameActions'],
     usage:
-      'Actions de partie d’un module de comptage : annuler et abandonner pendant la partie, enregistrer dans la barre du bas une fois terminée.',
+      'Actions de partie d’un module de comptage : annuler et abandonner pendant la partie, enregistrer dans la barre du bas une fois terminée. Avec `primary`, le bouton qui enregistre le tour est épinglé en bas à côté d’annuler (bouton icône), et terminer/abandonner deviennent une rangée discrète.',
     variants: [
       {
         name: 'playing',
@@ -354,6 +354,20 @@ export const ORGANISM_STORIES: Story[] = [
           <ModuleGameActions
             phase="playing"
             labels={{ ...GAME_ACTION_LABELS, undo: 'Annuler le coup', end: 'Terminer la partie' }}
+            onUndo={noop}
+            onAbandon={noop}
+            onEnd={noop}
+          />
+        ),
+      },
+      {
+        name: 'playing, validation épinglée',
+        frame: 'phone',
+        render: () => (
+          <ModuleGameActions
+            phase="playing"
+            labels={{ ...GAME_ACTION_LABELS, undo: 'Annuler le coup', end: 'Terminer la partie' }}
+            primary={{ label: 'Valider · 1 400 pts', onClick: noop }}
             onUndo={noop}
             onAbandon={noop}
             onEnd={noop}

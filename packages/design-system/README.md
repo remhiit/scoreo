@@ -104,27 +104,28 @@ page background, `--header-height`, `--screen-max`, `--screen-max-wide`.
 | `FormRow`, `ButtonRow`                 | Field + submit; buttons sharing a row                                                                                                                                                                                           |
 | `DetailList` + `DetailRow`             | Label/value pairs, optionally `boxed`                                                                                                                                                                                           |
 | `StatusLine`                           | success / warning / danger / info outcome, with detail lines                                                                                                                                                                    |
+| `ScoreStrip`                           | Head of a module's turn: whose turn, the round badge, every total (current tinted, leader accent-bordered), an icon button opening the full table                                                                               |
 | `FilterBar`                            | Label + compact select                                                                                                                                                                                                          |
 | `EmptyState`                           | What is missing, how to fill it                                                                                                                                                                                                 |
 | `BulletList`                           | The records a destructive dialog affects, one per line                                                                                                                                                                          |
 
 ### 03 · Organisms — `src/organisms/`
 
-| Component                       | Role                                                                                                             |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `AppHeader`                     | Back (or nothing), centred title, burger — in the flow, above the scrolling column                               |
-| `StandingsGrid`                 | Two columns of standings cards                                                                                   |
-| `RoundCard`                     | A past round, cells wrap downward                                                                                |
-| `Panel`                         | Titled section on a card: title, `description`, `trailing`, children (Stats head-to-head, Hall of Fame trophies) |
-| `Banner`                        | Accent container for onboarding steps or the resume action                                                       |
-| `DropZone`                      | Dashed file target, hands back the `File`                                                                        |
-| `Comparison` + `ComparisonCard` | Two symmetric cards (sync conflict)                                                                              |
-| `SideMenu`                      | Slide-in navigation                                                                                              |
-| `Dialog`                        | Centred dialog: title, body, `actions` footer                                                                    |
-| `Sheet` + `SheetRow`            | Bottom sheet over readable context (round entry)                                                                 |
-| `ActionBar`                     | Bottom bar: `center` (one pill) or `stack` (full primary over secondaries)                                       |
-| `ModuleGameActions`             | A scoring module's game actions: undo + abandon (+ end) while `playing`, save in an `ActionBar` once `finished`  |
-| `ThemePicker`                   | Flavor chips + accent swatches                                                                                   |
+| Component                       | Role                                                                                                                                                                                                                     |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `AppHeader`                     | Back (or nothing), centred title, burger — in the flow, above the scrolling column                                                                                                                                       |
+| `StandingsGrid`                 | Two columns of standings cards                                                                                                                                                                                           |
+| `RoundCard`                     | A past round, cells wrap downward                                                                                                                                                                                        |
+| `Panel`                         | Titled section on a card: title, `description`, `trailing`, children (Stats head-to-head, Hall of Fame trophies)                                                                                                         |
+| `Banner`                        | Accent container for onboarding steps or the resume action                                                                                                                                                               |
+| `DropZone`                      | Dashed file target, hands back the `File`                                                                                                                                                                                |
+| `Comparison` + `ComparisonCard` | Two symmetric cards (sync conflict)                                                                                                                                                                                      |
+| `SideMenu`                      | Slide-in navigation                                                                                                                                                                                                      |
+| `Dialog`                        | Centred dialog: title, body, `actions` footer                                                                                                                                                                            |
+| `Sheet` + `SheetRow`            | Bottom sheet over readable context (round entry)                                                                                                                                                                         |
+| `ActionBar`                     | Bottom bar: `center` (one pill) or `stack` (full primary over secondaries)                                                                                                                                               |
+| `ModuleGameActions`             | A scoring module's game actions: undo + abandon (+ end) while `playing` — with `primary`, the module's record button and undo pinned in an `ActionBar`, end/abandon a quiet row — save in an `ActionBar` once `finished` |
+| `ThemePicker`                   | Flavor chips + accent swatches                                                                                                                                                                                           |
 
 ### 04 · Templates — `src/templates/`
 
@@ -133,7 +134,7 @@ page background, `--header-height`, `--screen-max`, `--screen-max-wide`.
 | `ScreenTemplate`     | Header + 600px scrolling column + optional `actionBar` + `overlays`. Covers the "scrolling list" and "list + action bar" templates; "bottom sheet" and "centred dialog" are `Sheet` and `Dialog` passed as overlays |
 | `ImmersiveTemplate`  | For a scoring module: a fine bar with the way out, the module fills the rest                                                                                                                                        |
 | `WideLayout`         | The capped (1100px, `--screen-max-wide`), padded column an `ImmersiveTemplate`'s content is laid in — what a scoring module wraps its screen in                                                                     |
-| `Columns` + `Column` | Two named regions side by side from 900px, stacked below (a module's scoreboard next to the turn being counted)                                                                                                     |
+| `Columns` + `Column` | Two named regions side by side from 900px, stacked below (a module's scoreboard next to the turn being counted); `wideOnly` leaves a column out below 900px                                                         |
 
 ### 05 · Pages
 

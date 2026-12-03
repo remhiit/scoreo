@@ -48,6 +48,7 @@ export {
 } from './molecules/SegmentedControl'
 export { StandingsCard, type StandingsCardProps } from './molecules/StandingsCard'
 export { StatRow, type StatRowProps } from './molecules/StatRow'
+export { ScoreStrip, type ScoreStripProps } from './molecules/ScoreStrip'
 export { StatusLine, type StatusLineProps, type StatusTone } from './molecules/StatusLine'
 
 // 03 · organisms
@@ -60,6 +61,7 @@ export { DropZone, type DropZoneProps } from './organisms/DropZone'
 export {
   ModuleGameActions,
   type ModuleGameActionsLabels,
+  type ModuleGameActionsPrimary,
   type ModuleGameActionsProps,
 } from './organisms/ModuleGameActions'
 export { RoundCard, type RoundCardProps } from './organisms/RoundCard'

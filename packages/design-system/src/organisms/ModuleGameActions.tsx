@@ -18,9 +18,22 @@ interface ModuleGameActionsBase {
   undoDisabled?: boolean
 }
 
+/** The module's own way of recording a turn, e.g. `Valider · 1 400 pts`. */
+export interface ModuleGameActionsPrimary {
+  label: string
+  onClick: () => void
+  disabled?: boolean
+}
+
 /** During the game: undo and abandon in a row under it. */
 interface PlayingActionsProps extends ModuleGameActionsBase {
   phase: 'playing'
+  /**
+   * Given, the turn is recorded from a bar pinned at the bottom: this button
+   * filling the row, undo as an icon beside it. End and abandon, a decision
+   * per game, then shrink to a quiet row where the component is rendered.
+   */
+  primary?: ModuleGameActionsPrimary
   onAbandon: () => void
   /** A game the players end by hand (1000 Sabords): a flag action between undo and abandon. */
   onEnd?: () => void
@@ -65,6 +78,48 @@ export function ModuleGameActions(props: ModuleGameActionsProps) {
           {props.children}
         </ButtonRow>
       </ActionBar>
+    )
+  }
+  if (props.primary) {
+    const { primary } = props
+    return (
+      <>
+        <ButtonRow>
+          {props.onEnd && labels.end !== undefined && (
+            <Button
+              variant="ghost"
+              size="sm"
+              icon="flag"
+              disabled={props.endDisabled ?? false}
+              onClick={props.onEnd}
+            >
+              {labels.end}
+            </Button>
+          )}
+          <Button variant="ghost" size="sm" icon="delete" onClick={props.onAbandon}>
+            {labels.abandon}
+          </Button>
+        </ButtonRow>
+        <ActionBar>
+          <ButtonRow>
+            <Button
+              variant="secondary"
+              icon="undo"
+              label={labels.undo}
+              disabled={undoDisabled}
+              onClick={onUndo}
+            />
+            <Button
+              width="fill"
+              icon="check"
+              disabled={primary.disabled ?? false}
+              onClick={primary.onClick}
+            >
+              {primary.label}
+            </Button>
+          </ButtonRow>
+        </ActionBar>
+      </>
     )
   }
   return (

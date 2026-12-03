@@ -28,6 +28,8 @@ export interface MilleSabordsState {
   /** The players called it a night before anyone crossed 6000. */
   readonly finDemandee: boolean
   readonly confirmationAbandon: boolean
+  /** The full round-by-round table, opened from the score strip; never persisted. */
+  readonly tableauOuvert: boolean
 }
 
 export type MilleSabordsAction =
@@ -46,6 +48,8 @@ export type MilleSabordsAction =
   | { type: 'resumeGame' }
   | { type: 'showAbandonConfirm' }
   | { type: 'dismissAbandonConfirm' }
+  | { type: 'openTable' }
+  | { type: 'closeTable' }
 
 /**
  * Bumped only when a payload stops being readable by this code. A draft written

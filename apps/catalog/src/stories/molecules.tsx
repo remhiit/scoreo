@@ -10,6 +10,7 @@ import {
   List,
   ListRow,
   Score,
+  ScoreStrip,
   StatRow,
 } from '@scoreboards/design-system'
 import type { Story } from '../shell/types'
@@ -205,6 +206,58 @@ export const MOLECULE_STORIES: Story[] = [
       {
         name: 'Tons',
         render: () => <StatusLineSet />,
+      },
+    ],
+  },
+  {
+    id: 'score-strip',
+    title: 'ScoreStrip',
+    layer: 'molecules',
+    covers: ['ScoreStrip'],
+    usage:
+      'La tête du tour d’un module de comptage : à qui c’est le tour, le badge du tour, le total de chacun (joueur courant teinté, meneur bordé d’accent) et un bouton qui ouvre le tableau complet, d’ordinaire dans une `Sheet`. Garde le tour en haut de l’écran d’un téléphone.',
+    variants: [
+      {
+        name: 'Tour 3, Chloé mène',
+        frame: 'phone',
+        render: () => (
+          <ScoreStrip
+            ariaLabel="Scores"
+            turnLabel="Au tour de"
+            current="Alice"
+            round="Tour 3"
+            players={[
+              { key: 'a', name: 'Alice', total: '1500' },
+              { key: 'b', name: 'Bruno', total: '0' },
+              { key: 'c', name: 'Chloé', total: '2600' },
+            ]}
+            currentIndex={0}
+            leaderIndex={2}
+            tableLabel="Voir le tableau des tours"
+            onOpenTable={noop}
+          />
+        ),
+      },
+      {
+        name: 'Dernier tour',
+        frame: 'phone',
+        render: () => (
+          <ScoreStrip
+            ariaLabel="Scores"
+            turnLabel="Au tour de"
+            current="Bruno"
+            round="⚠️ Dernier tour !"
+            roundTone="warning"
+            players={[
+              { key: 'a', name: 'Alice', total: '6200' },
+              { key: 'b', name: 'Bruno', total: '4100' },
+            ]}
+            currentIndex={1}
+            leaderIndex={0}
+            tableLabel="Voir le tableau des tours"
+            onOpenTable={noop}
+          />
+        ),
       },
     ],
   },

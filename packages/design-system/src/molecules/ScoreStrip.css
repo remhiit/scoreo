@@ -1,4 +1,4 @@
-.mk-strip {
+.sc-strip {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -8,20 +8,20 @@
   border-radius: var(--radius-lg);
 }
 
-.mk-strip__turn {
+.sc-strip__turn {
   display: flex;
   align-items: baseline;
   gap: var(--space-2);
 }
 
-.mk-strip__label {
+.sc-strip__label {
   font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--text-muted);
 }
 
-.mk-strip__current {
+.sc-strip__current {
   flex: 1;
   font-family: var(--font-ui);
   font-size: var(--text-lg);
@@ -29,13 +29,13 @@
   color: var(--text-heading);
 }
 
-.mk-strip__row {
+.sc-strip__row {
   display: flex;
   align-items: center;
   gap: var(--space-2);
 }
 
-.mk-strip__totals {
+.sc-strip__totals {
   flex: 1;
   display: flex;
   gap: var(--space-1);
@@ -45,7 +45,7 @@
   overflow-x: auto;
 }
 
-.mk-strip__player {
+.sc-strip__player {
   flex: 1 0 auto;
   display: flex;
   flex-direction: column;
@@ -57,25 +57,25 @@
   background: var(--surface-sunken);
 }
 
-.mk-strip__player--current {
+.sc-strip__player--current {
   background: var(--color-primary-tint);
 }
 
-.mk-strip__player--leader {
+.sc-strip__player--leader {
   border-color: var(--color-primary-border);
 }
 
-.mk-strip__name {
+.sc-strip__name {
   font-size: var(--text-xs);
   color: var(--text-muted);
 }
 
-.mk-strip__player--current .mk-strip__name {
+.sc-strip__player--current .sc-strip__name {
   color: var(--text-body);
   font-weight: var(--weight-bold);
 }
 
-.mk-strip__total {
+.sc-strip__total {
   font-family: var(--font-score);
   font-weight: var(--weight-bold);
   font-variant-numeric: tabular-nums;
