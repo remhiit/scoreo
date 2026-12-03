@@ -57,6 +57,11 @@ test.describe('on a phone', () => {
     await expect(sheet.getByRole('row', { name: /Tour 1/ })).toContainText('1600')
     await page.keyboard.press('Escape')
     await expect(sheet).toBeHidden()
+    // The backdrop closes it too: tapped above the sheet, over the turn.
+    await page.getByRole('button', { name: 'Voir le tableau des tours' }).click()
+    await expect(sheet).toBeVisible()
+    await page.locator('.sc-sheet-scrim').click({ position: { x: 20, y: 20 } })
+    await expect(sheet).toBeHidden()
 
     // Quick entry: the typed score, captain included, rides on the same button.
     await page.getByRole('tab', { name: /Saisie rapide/ }).click()

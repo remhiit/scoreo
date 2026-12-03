@@ -106,6 +106,21 @@ describe('MilleSabordsModuleScreen', () => {
     expect(screen.getByRole('button', { name: /^Valider · 800 pts$/ })).toBeDefined()
   })
 
+  it('borders every leader in the strip on a tie, as the table does', () => {
+    const { host } = hoteFactice()
+    render(
+      <MilleSabordsModuleScreen host={host} playerIds={['p1', 'p2']} onExit={() => undefined} />,
+    )
+    saisirScore('500')
+    saisirScore('500')
+
+    const joueurs = within(screen.getByRole('region', { name: 'Scores' })).getAllByRole('listitem')
+    expect(joueurs.map((li) => li.className.includes('sc-strip__player--leader'))).toEqual([
+      true,
+      true,
+    ])
+  })
+
   it('opens the full table in a sheet from the strip, and closes it', () => {
     const { host } = hoteFactice()
     render(

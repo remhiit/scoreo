@@ -207,7 +207,7 @@ describe('ScoreStrip', () => {
       { key: 'c', name: 'Chloé', total: '2600' },
     ],
     currentIndex: 0,
-    leaderIndex: 2,
+    leaderIndexes: [2],
     tableLabel: 'Show the table',
   }
 
@@ -223,6 +223,14 @@ describe('ScoreStrip', () => {
     expect(items[2]).toHaveClass('sc-strip__player--leader')
     expect(items[1]).not.toHaveClass('sc-strip__player--leader')
     expect(items[2]).toHaveTextContent('2600')
+  })
+
+  it('borders every leader on a tie', () => {
+    render(<ScoreStrip {...props} leaderIndexes={[0, 2]} onOpenTable={() => {}} />)
+    const items = screen.getAllByRole('listitem')
+    expect(items[0]).toHaveClass('sc-strip__player--leader')
+    expect(items[1]).not.toHaveClass('sc-strip__player--leader')
+    expect(items[2]).toHaveClass('sc-strip__player--leader')
   })
 
   it('opens the full table from its icon button', () => {

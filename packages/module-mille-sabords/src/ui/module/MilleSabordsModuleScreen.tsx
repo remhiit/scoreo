@@ -228,7 +228,10 @@ function EcranJeu(props: VueProps) {
               total: String(totaux[i]),
             }))}
             currentIndex={index}
-            leaderIndex={totalMax > 0 ? totaux.indexOf(totalMax) : undefined}
+            // Every player at the top, as the table's `leading` tone marks them.
+            leaderIndexes={
+              totalMax > 0 ? totaux.flatMap((total, i) => (total === totalMax ? [i] : [])) : []
+            }
             tableLabel="Voir le tableau des tours"
             onOpenTable={() => dispatch({ type: 'openTable' })}
           />

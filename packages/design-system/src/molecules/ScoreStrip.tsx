@@ -16,8 +16,8 @@ export interface ScoreStripProps {
   players: readonly { key: string; name: string; total: string }[]
   /** The player whose turn it is, tinted. */
   currentIndex: number
-  /** The player ahead, bordered in the accent; none before the first point. */
-  leaderIndex?: number
+  /** The players ahead (all of them on a tie), bordered in the accent; none before the first point. */
+  leaderIndexes?: readonly number[]
   /** Opens the full round-by-round table, typically in a `<Sheet>`. */
   onOpenTable: () => void
   /** Accessible name of the table button. */
@@ -37,7 +37,7 @@ export function ScoreStrip({
   roundTone = 'neutral',
   players,
   currentIndex,
-  leaderIndex,
+  leaderIndexes = [],
   onOpenTable,
   tableLabel,
 }: ScoreStripProps) {
@@ -56,7 +56,7 @@ export function ScoreStrip({
               className={cx(
                 'sc-strip__player',
                 index === currentIndex && 'sc-strip__player--current',
-                index === leaderIndex && 'sc-strip__player--leader',
+                leaderIndexes.includes(index) && 'sc-strip__player--leader',
               )}
               aria-current={index === currentIndex ? 'true' : undefined}
             >
