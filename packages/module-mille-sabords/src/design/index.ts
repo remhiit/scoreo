@@ -5,7 +5,7 @@
  */
 export { DieCounter, type DieCounterProps } from './DieCounter'
 export { ModuleRoot } from './ModuleRoot'
-export { formatPoints } from './points'
+export { formatPoints, formatPointsIn } from './points'
 export { ScorePreview, type PreviewTone, type ScorePreviewProps } from './ScorePreview'
 export {
   ScoreTable,

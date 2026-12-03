@@ -48,6 +48,7 @@ import { CRANES_ILE_RAPIDE, GROUPES_RAPIDES, INFOS_CARTE } from './scoresRapides
 import {
   DieCounter,
   formatPoints,
+  formatPointsIn,
   ModuleRoot,
   ScorePreview,
   ScoreTable,
@@ -339,7 +340,7 @@ function OngletCalcul({ state, dispatch }: { state: MilleSabordsState; dispatch:
         <ScorePreview
           score={`${resultat.ileCranes ? '☠️ ' : ''}${formatPoints(resultat.score)} pts`}
           tone={previewTone(resultat.score, resultat.ileCranes)}
-          details={resultat.details}
+          details={formatPointsIn(resultat.details)}
         >
           {resultat.magiquePirate && (
             <Stack align="center">
@@ -509,8 +510,16 @@ function celluleCoup(coup: EvenementCoup | undefined): ScoreCell {
       }
     case 'calculateur':
       return coup.ileCranes
-        ? { text: `☠️ (${formatPoints(coup.penaliteIle)})`, tone: 'island', title: coup.details }
-        : { text: formatPoints(coup.score), tone: tonCellule(coup.score), title: coup.details }
+        ? {
+            text: `☠️ (${formatPoints(coup.penaliteIle)})`,
+            tone: 'island',
+            title: formatPointsIn(coup.details),
+          }
+        : {
+            text: formatPoints(coup.score),
+            tone: tonCellule(coup.score),
+            title: formatPointsIn(coup.details),
+          }
   }
 }
 
