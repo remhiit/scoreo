@@ -2,6 +2,10 @@ import { Badge, Button } from '@scoreboards/design-system'
 import './ScoreStrip.css'
 
 export interface ScoreStripProps {
+  /** Names the region, e.g. `Scores`. */
+  ariaLabel: string
+  /** Said before the current player's name, e.g. `Au tour de`. */
+  turnLabel: string
   /** Whose turn it is, said first: the one thing every player at the table asks. */
   current: string
   /** The round in progress, e.g. `Tour 3`, or a warning such as `Dernier tour !`. */
@@ -23,6 +27,8 @@ export interface ScoreStripProps {
  * away, in a sheet.
  */
 export function ScoreStrip({
+  ariaLabel,
+  turnLabel,
   current,
   round,
   roundTone = 'neutral',
@@ -33,9 +39,9 @@ export function ScoreStrip({
   tableLabel,
 }: ScoreStripProps) {
   return (
-    <section className="mk-strip" aria-label="Scores">
+    <section className="mk-strip" aria-label={ariaLabel}>
       <div className="mk-strip__turn">
-        <span className="mk-strip__label">Au tour de</span>
+        <span className="mk-strip__label">{turnLabel}</span>
         <span className="mk-strip__current">{current}</span>
         <Badge tone={roundTone}>{round}</Badge>
       </div>

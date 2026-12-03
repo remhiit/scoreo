@@ -1,7 +1,7 @@
 import { ActionBar, Button, ButtonRow } from '@scoreboards/design-system'
 
 export interface TurnActionsProps {
-  /** What the turn is for, e.g. `Valider · 1 600 pts`: full width, always in reach. */
+  /** What the turn is for, e.g. `Valider · 1 400 pts`: full width, always in reach. */
   primary: { label: string; onClick: () => void; disabled?: boolean }
   undo: { label: string; onClick: () => void; disabled?: boolean }
 }

@@ -97,6 +97,8 @@ function ProposedTurn({
       <ModuleRoot>
         <WideLayout>
           <ScoreStrip
+            ariaLabel="Scores"
+            turnLabel="Au tour de"
             current="Alice"
             round="Tour 3"
             players={TABLE_PLAYERS.map((p, i) => ({
