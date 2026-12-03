@@ -505,7 +505,7 @@ function celluleCoup(coup: EvenementCoup | undefined): ScoreCell {
       return {
         text: formatPoints(coup.score),
         tone: tonCellule(coup.score),
-        title: `Saisie : ${coup.scoreEntre}${coup.multiplicateur > 1 ? ` ×${coup.multiplicateur}` : ''}`,
+        title: `Saisie : ${formatPoints(coup.scoreEntre)}${coup.multiplicateur > 1 ? ` ×${coup.multiplicateur}` : ''}`,
       }
     case 'calculateur':
       return coup.ileCranes
