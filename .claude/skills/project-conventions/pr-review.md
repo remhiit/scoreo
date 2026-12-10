@@ -281,12 +281,21 @@ finding formed on it anyway is out-of-corpus, see that same section).
    - New repository access goes through a `domain/port/` interface with the
      implementation in `infrastructure/`, not a direct call from application
      code.
-3. **Backward-compat of serialized models** _(technical)_. For any change to
-   `Player`/`GameType`/`Match`/`PlayerScore`: does every new field have a
-   zod `.default()` in the matching `*.schema.ts`? Is every removed/renamed
-   field covered by a migration ADR in `doc/adr/` (ADR-0004, ADR-0042), in
-   this PR? A field added without `.default()`, or removed/renamed without
-   its migration ADR, is a blocker, not a nit.
+3. **Backward-compat of serialized models** _(technical)_. For any field
+   added to, removed from or renamed in a serialized model
+   (`Player`/`GameType`/`Match`/`PlayerScore`, and `MatchDraft`): does every
+   added field have a zod `.default()` in the matching `*.schema.ts`? Is
+   every added, removed or renamed field covered by a migration ADR in
+   `doc/adr/` (ADR-0004, ADR-0042; precedents for an added field: ADR-0037,
+   ADR-0039), in this PR? For an added field, that ADR says how the data
+   already stored is read (the default value applied, and why that one) and
+   where the change sits in the expand/contract sequence (ADR-0042). A field
+   added without `.default()`, a field added without its migration ADR, or a
+   field removed/renamed without its migration ADR, is a blocker, not a nit.
+   A schema change that adds, removes or renames no field (a zod error
+   message, an internal refactor) needs no migration ADR under this item, and
+   a field added to a type that is never serialized (a reducer's state,
+   props) is outside it.
 4. **Doc freshness** _(split — functional and technical each own a half)_.
    The functional corpus checks that a visible change updates the e2e
    README's « Journeys → specs » table (`apps/scoreo/e2e/README.md`) and the

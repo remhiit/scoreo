@@ -42,11 +42,15 @@ c'est le cas `low` explicite du § Niveau, jamais un silence.
 
 **Compatibilité** n'est pas une neuvième surface au même titre que les
 huit ci-dessus : c'est une aggravation transversale, vérifiée sur toute
-surface sérialisée touchée — un champ ajouté sans `.default()` zod, ou un
-champ supprimé/renommé sans son ADR de migration dans `doc/adr/` (ADR-0004,
-ADR-0042), fait toujours monter le niveau de cette surface d'un cran (voir
-§ Niveau) et est un **bloquant** : `pr-review` (checklist, item 3) le
-refuse quel que soit le niveau retenu.
+surface sérialisée touchée (`Player`/`GameType`/`Match`/`PlayerScore`,
+`MatchDraft`) — un champ ajouté sans `.default()` zod ou sans son ADR de
+migration, ou un champ supprimé/renommé sans son ADR de migration, dans
+`doc/adr/` et dans la même PR (ADR-0004, ADR-0042 ; précédents pour un
+ajout : ADR-0037, ADR-0039), fait toujours monter le niveau de cette
+surface d'un cran (voir § Niveau) et est un **bloquant** : `pr-review`
+(checklist, item 3) le refuse quel que soit le niveau retenu. Un changement
+de schéma qui n'ajoute, ne retire ni ne renomme aucun champ n'appelle pas
+d'ADR de migration.
 
 
 ## Conséquences par niveau
