@@ -23,10 +23,26 @@ type Flavor = (typeof FLAVORS)[number]['value']
 const STORAGE_KEY = 'scoreo-catalog-theme'
 
 /**
- * The theme to open on: the one remembered, else the viewer's own preference
- * (a host page may set `data-theme="light" | "dark"` on <html>), else the OS one.
+ * The theme to open on: the one the URL pins (`?flavor=mocha&accent=mauve`),
+ * else the one remembered, else the viewer's own preference (a host page may set
+ * `data-theme="light" | "dark"` on <html>), else the OS one.
+ *
+ * The URL wins so that a capture of the catalog (the visual suite,
+ * `apps/scoreo/tests/visual/catalog.visual.spec.ts`) depends on neither the
+ * storage nor `prefers-color-scheme`.
  */
 function initialTheme(): { flavor: Flavor; accent: Hue } {
+  const remembered = rememberedTheme()
+  const params = new URLSearchParams(window.location.search)
+  const flavor = params.get('flavor')
+  const accent = params.get('accent')
+  return {
+    flavor: FLAVORS.some((f) => f.value === flavor) ? (flavor as Flavor) : remembered.flavor,
+    accent: HUES.includes(accent as Hue) ? (accent as Hue) : remembered.accent,
+  }
+}
+
+function rememberedTheme(): { flavor: Flavor; accent: Hue } {
   const fallback = { flavor: preferredFlavor(), accent: 'mauve' as Hue }
   try {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as {

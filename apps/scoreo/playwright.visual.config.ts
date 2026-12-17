@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
+import { CATALOG_PORT } from './tests/visual/support/catalog'
 
 /**
  * Visual regression suite — see doc/workflows/visual-testing.md.
@@ -62,16 +63,26 @@ export default defineConfig({
     },
   ],
 
-  // Screenshots the build that actually ships, not the dev server.
+  // Screenshots the build that actually ships, not the dev server — and the
+  // catalog's own build, which renders every design-system component.
   // Invoked through node_modules/.bin rather than `pnpm exec` so the same command
   // works inside the Playwright container image, which has no pnpm.
-  webServer: {
-    // --host 127.0.0.1 is not optional: left to itself `vite preview` binds
-    // "localhost", which on a dual-stack machine resolves to ::1 only, and the
-    // readiness probe below (an IPv4 address) then never connects.
-    command: `node_modules/.bin/vite preview --port ${PORT} --strictPort --host 127.0.0.1`,
-    url: `http://127.0.0.1:${PORT}`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  // --host 127.0.0.1 is not optional: left to itself `vite preview` binds
+  // "localhost", which on a dual-stack machine resolves to ::1 only, and the
+  // readiness probe below (an IPv4 address) then never connects.
+  webServer: [
+    {
+      command: `node_modules/.bin/vite preview --port ${PORT} --strictPort --host 127.0.0.1`,
+      url: `http://127.0.0.1:${PORT}`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+    {
+      command: `node_modules/.bin/vite preview --port ${CATALOG_PORT} --strictPort --host 127.0.0.1`,
+      cwd: '../catalog',
+      url: `http://127.0.0.1:${CATALOG_PORT}`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+  ],
 })
