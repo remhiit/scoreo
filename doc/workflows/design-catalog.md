@@ -17,6 +17,9 @@ pnpm --filter @scoreboards/catalog build:preview      # + dist/catalog.html, one
 pnpm --filter @scoreboards/catalog test               # coverage and render guards (also in `pnpm test`)
 ```
 
+A URL can pin the theme the catalog opens on, ahead of the remembered one and of the OS colour
+scheme: `?flavor=mocha&accent=mauve#atoms`. The visual suite relies on it.
+
 `dist/catalog.html` inlines the CSS and JS into a single page with no `<html>`/`<head>`/`<body>`
 of its own (`scripts/single-file.mjs`), the shape a preview host such as a Claude Artifact expects:
 that is how a version of the catalog is published for review without deploying anything.
@@ -134,6 +137,10 @@ against the design system's real component exports, so a constant such as `HUES`
 
 - **A new design-system component**: add a story to the layer's file (and a demo if it needs
   state). The coverage test fails until you do.
+- **Anything that changes a layer page** (a story, a component's CSS, a token): the visual suite
+  photographs each layer page in Latte and Mocha (`apps/scoreo/tests/visual/catalog.visual.spec.ts`)
+  and fails on a single moved pixel. Re-record its baselines in the container, in the same commit —
+  see [`visual-testing.md`](visual-testing.md).
 - **A new game piece in a module's `src/design/`**: add its entry to the module's file in
   `src/pieces/` (a new file, listed in `src/pieces/index.ts`, for a module's first piece). The
   coverage test fails until you do. The index needs nothing: it follows the code.
