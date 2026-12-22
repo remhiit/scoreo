@@ -15,7 +15,12 @@ so those are exactly the regressions that matter. The visual suite renders the
 **production build** in a real browser at fixed viewports and compares the result
 against committed PNG baselines.
 
-## What it covers, and why that is the module
+## What it covers
+
+Two things, each in its own spec family: the **scoring modules inside Scoreo**,
+and the **design system**, through its catalog.
+
+### The modules
 
 The suite lives in the host, `apps/scoreo/tests/visual/`, and photographs a
 **scoring module inside Scoreo** — on the host's own `#/module/…` route, which
@@ -31,16 +36,43 @@ each have their spec. Scoping protects the host from the module — never the mo
 host, whose generic rules (`.card`, `.empty`…) land on the module's markup like
 any other. This suite is where that shows up.
 
+### The design system, through its catalog
+
+`tests/visual/catalog.visual.spec.ts` photographs the production build of the
+design-system catalog (`apps/catalog/dist/`, see
+[`design-catalog.md`](design-catalog.md)): one baseline per **layer page** —
+Tokens, Atomes, Molécules, Organismes, Templates — in **Latte** and in **Mocha**,
+on both projects (phone and desktop), so 20 PNGs. Every component sits there in a
+fixed state with fixed data, so a change to a token or to a component's CSS that
+moves a pixel fails here, in the theme where it moved, before it reaches a screen.
+
+- **The theme is pinned by the URL**, `?flavor=<flavor>&accent=mauve#<layer>`:
+  `apps/catalog/src/shell/Catalog.tsx` reads it at start-up, ahead of the
+  remembered theme and of `prefers-color-scheme`, so neither the storage nor
+  the machine can move a baseline. Only the default accent, mauve, is
+  photographed.
+- **Only the page's content is captured** (`main.cat-main`), not the catalog's
+  chrome: its navigation counts the screens and the mockups, and a new mockup
+  would otherwise rewrite every baseline without the design system having moved.
+- **No pixel may move** (`maxDiffPixels: 0` on these captures). The suite's 0.1%
+  is a few thousand pixels on a layer page that runs to millions, enough to
+  swallow a radius token changed on every card; the container renders the
+  catalog identically from run to run, so there is nothing to absorb.
+- The Écrans page (the host's screens) and the Maquettes page are not
+  photographed here.
+
 ## Layout
 
 ```
 apps/scoreo/
-  playwright.visual.config.ts        Projects (phone / desktop), determinism settings, preview server
+  playwright.visual.config.ts        Projects (phone / desktop), determinism settings, preview servers (app, catalog)
   scripts/visual-in-container.sh     Runs the suite in the same image CI uses
   tests/visual/
     support/app.ts                   openApp() seeding helper, expectScreenshot(), route builders
     support/fixtures.ts              Fixed players, game type and match, typed against Scoreo's models
-    *.visual.spec.ts                 One file per module
+    support/catalog.ts               The catalog's port, its layer pages and their pinned-theme URLs
+    *Module.visual.spec.ts           One file per module
+    catalog.visual.spec.ts           The design-system catalog's layer pages
     *-snapshots/                     The committed baselines (one PNG per test per project)
 ```
 
@@ -48,12 +80,14 @@ apps/scoreo/
 
 ```bash
 pnpm --filter scoreo build                        # the suite screenshots dist/, so build first
+pnpm --filter @scoreboards/catalog build          # ...and the catalog's apps/catalog/dist/
 pnpm --filter scoreo test:visual                  # verify against the baselines
 pnpm --filter scoreo test:visual:update           # re-record them
 pnpm --filter scoreo test:visual:container        # verify inside the CI container image (see below)
 ```
 
-`test:visual` starts `vite preview` itself; you do not need a server running.
+`test:visual` starts both `vite preview` servers itself (the app on 4183, the
+catalog on 4184); you do not need a server running, but both builds must exist.
 
 The first run on a fresh checkout needs the browser binary once:
 
@@ -71,6 +105,7 @@ thousands of subpixels — enough to fail every comparison forever. So:
 
 ```bash
 pnpm --filter scoreo build
+pnpm --filter @scoreboards/catalog build
 pnpm --filter scoreo test:visual:container --update-snapshots   # record
 pnpm --filter scoreo test:visual:container                      # verify exactly as CI will
 ```
