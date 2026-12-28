@@ -404,8 +404,9 @@ all of them, not a redefinition:
   (see "Which issue").
 - Never batch more than one issue into a single PR (Procédure step 12).
 - Don't merge the PR yourself. Merging is deterministic tooling
-  (`gh pr merge --auto --squash` once checks are green and `automation:enabled`
-  is present), not part of this skill.
+  (`scripts/enable-auto-merge.mjs`, when `automation:enabled` is present:
+  native auto-merge if the PR is `BLOCKED`, otherwise a merge of the verified
+  SHA once every check is green), not part of this skill.
 - As the coordinator's sub-agent (#469): never forward this run's own plan,
   reasoning, or PR description narrative to another sub-agent — this skill
   has no direct channel to the coordinator's review sub-agent, and it's the
