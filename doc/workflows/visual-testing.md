@@ -113,7 +113,9 @@ pnpm --filter scoreo test:visual:container                      # verify exactly
 `apps/scoreo/scripts/visual-in-container.sh` runs
 `mcr.microsoft.com/playwright:v<version>-noble` under podman or docker, deriving
 `<version>` from the `@playwright/test` entry in `apps/scoreo/package.json` so the
-image can never drift from the library. CI runs its job in that same image.
+image can never drift from the library. CI runs its job in that same image: the
+`playwright-version` job of `ci.yml` reads the same entry and hands the version to
+the `visual` job, so no workflow file needs editing when Playwright moves.
 
 Running `test:visual` directly on your machine is still useful — it catches "the
 screen doesn't render at all" instantly — but the diffs it reports against
@@ -136,6 +138,27 @@ Then decide which of two things happened:
 
 A PR that only updates baselines, with no explanation of the visual change, is a
 review flag.
+
+## When Playwright is upgraded
+
+Dependabot opens a PR of its own for `@playwright/test`, outside the
+`npm-version-updates` group (`.github/dependabot.yml`): a new version brings a new
+Chromium, which can render the same page differently, and that must not hold back
+the other dependencies. CI's image follows the version in that PR by itself.
+
+- **`visual` is green**: the rendering did not move, there is nothing to do.
+- **`visual` fails on comparisons**: on the PR's branch, run `pnpm install`, build the
+  app and the catalog, re-record with
+  `pnpm --filter scoreo test:visual:container --update-snapshots`, check that the
+  differences come from the browser and not from a regression, and commit the PNGs
+  on that same PR.
+- **`visual` fails while starting its container**: the image of that version is not
+  published yet. Re-run the job once it is.
+- **`playwright-version` fails** (`visual` is then skipped): the `@playwright/test`
+  entry in `apps/scoreo/package.json` is not `x.y.z` with an optional `^` or `~`.
+
+A security update of Playwright stays in `npm-security-updates`; the image follows
+it the same way.
 
 ## What keeps the screenshots deterministic
 

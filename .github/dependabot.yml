@@ -24,11 +24,18 @@ updates:
     # Security updates are grouped separately so an alert-driven bump
     # never waits on (or gets blocked by) the routine version group.
     # Ignored versions (TypeScript >=7 below) never enter either group.
+    # @playwright/test stays out of the version group and gets its own PR:
+    # CI's `visual` job runs in the Playwright image of that same version, and
+    # a new Chromium can change the rendering. When it does, only that PR waits
+    # for new baselines (`pnpm --filter scoreo test:visual:container
+    # --update-snapshots`, see doc/workflows/visual-testing.md), not the group.
     groups:
       npm-version-updates:
         applies-to: version-updates
         patterns:
           - "*"
+        exclude-patterns:
+          - "@playwright/test"
       npm-security-updates:
         applies-to: security-updates
         patterns:
