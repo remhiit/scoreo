@@ -177,7 +177,8 @@ Issue créée
                                           Tous les checks verts + label `automation:enabled`
                                                              │
                               Action auto-merge-sync.yml (zéro LLM)
-                              → `gh pr merge --auto --squash`
+                              → `scripts/enable-auto-merge.mjs` (auto-merge natif si
+                                `BLOCKED`, sinon fusion du SHA vérifié)
                                                              ▼
                                                       main → deploy.yml
                                                              ▼
@@ -194,7 +195,8 @@ Issue créée
 
 ### Le merge n'est pas une routine
 
-Branch protection + checks requis + `gh pr merge --auto --squash`. La PR se
+Branch protection + checks requis + `scripts/enable-auto-merge.mjs` (auto-merge
+natif si la PR est `BLOCKED`, sinon fusion du SHA vérifié). La PR se
 merge seule quand la CI est verte et que le label `automation:enabled` est présent. Aucun LLM
 dans la boucle.
 

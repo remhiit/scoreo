@@ -53,9 +53,9 @@ jobs:
           NUMBER: ${{ github.event.pull_request.number }}
         run: node scripts/enable-auto-merge.mjs
 
-      # `gh pr merge --auto` only enables auto-merge; the actual squash-merge
-      # completes later, asynchronously, once required checks pass. That
-      # completion is attributed to the GITHUB_TOKEN identity, and GitHub
+      # Native auto-merge is only enabled by the step above; the actual
+      # squash-merge completes later, asynchronously, once required checks
+      # pass. That completion is attributed to the GITHUB_TOKEN identity, and GitHub
       # never spawns a new workflow run for events triggered by the
       # GITHUB_TOKEN — so pull_request.closed never reaches
       # close-linked-issues.yml for these merges (see #208/#212). Waiting

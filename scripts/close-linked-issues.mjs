@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// `gh pr merge --auto --squash` (auto-merge-sync.yml) only *enables* GitHub's
-// native auto-merge — the squash-merge itself completes later, asynchronously,
-// once required checks pass, outside any workflow run. GitHub's own closing-
+// When a required check is still missing, `scripts/enable-auto-merge.mjs`
+// (auto-merge-sync.yml) only *enables* GitHub's native auto-merge — the
+// squash-merge itself completes later, asynchronously, once required checks
+// pass, outside any workflow run. GitHub's own closing-
 // keyword parsing ("Closes #N") should apply regardless, but in practice this
 // repo observed linked issues staying open after such auto-merges (#120, #122,
 // #114 — see doc/workflows/automation-plan.md Phase 5, #139), while a manually
