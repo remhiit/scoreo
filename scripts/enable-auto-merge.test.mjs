@@ -4,7 +4,7 @@ import {
   createGitHub,
   decide,
   enableAutoMerge,
-  isUnstableRefusal,
+  isStateRefusal,
   summarizeChecks,
 } from './enable-auto-merge.mjs'
 
@@ -176,12 +176,11 @@ describe('summarizeChecks', () => {
   })
 })
 
-describe('isUnstableRefusal', () => {
-  it('recognizes only the unstable status refusal', () => {
-    expect(isUnstableRefusal(new Error(UNSTABLE_ERROR))).toBe(true)
-    expect(isUnstableRefusal(new Error('Auto merge is not allowed for this repository'))).toBe(
-      false,
-    )
+describe('isStateRefusal', () => {
+  it('recognizes only the refusals due to the merge state', () => {
+    expect(isStateRefusal(new Error(UNSTABLE_ERROR))).toBe(true)
+    expect(isStateRefusal(new Error(UNSTABLE_ERROR.replace('unstable', 'clean')))).toBe(true)
+    expect(isStateRefusal(new Error('Auto merge is not allowed for this repository'))).toBe(false)
   })
 })
 
@@ -189,7 +188,6 @@ describe('isUnstableRefusal', () => {
 function harness(overrides = {}) {
   let time = 0
   const github = {
-    requestAutoMerge: vi.fn().mockRejectedValue(new Error(UNSTABLE_ERROR)),
     activateAutoMerge: vi.fn().mockResolvedValue(undefined),
     readPullRequest: vi.fn().mockResolvedValue(pullRequest()),
     readChecks: vi.fn().mockResolvedValue(checksOf()),
@@ -209,18 +207,22 @@ function harness(overrides = {}) {
 }
 
 describe('enableAutoMerge', () => {
-  it('keeps the current behavior when the activation is accepted', async () => {
-    const { github, run } = harness({ requestAutoMerge: vi.fn().mockResolvedValue(undefined) })
+  it('activates native auto-merge right away on a BLOCKED PR, without merging', async () => {
+    const { github, run, elapsed } = harness({
+      readPullRequest: vi.fn().mockResolvedValue(pullRequest({ mergeState: 'BLOCKED' })),
+    })
     expect(await run()).toBe('enabled')
-    expect(github.readPullRequest).not.toHaveBeenCalled()
+    expect(elapsed()).toBe(0)
     expect(github.merge).not.toHaveBeenCalled()
   })
 
-  it('fails at once with the original message on any other refusal', async () => {
-    const error = new Error('Auto merge is not allowed for this repository')
-    const { github, run } = harness({ requestAutoMerge: vi.fn().mockRejectedValue(error) })
-    await expect(run()).rejects.toThrow(error.message)
-    expect(github.readPullRequest).not.toHaveBeenCalled()
+  it('never merges an UNSTABLE PR whose non-required check failed, from the first turn', async () => {
+    const { github, run } = harness({
+      readChecks: vi.fn().mockResolvedValue(checksOf({ checkRuns: [check('visual', 'failure')] })),
+    })
+    await expect(run()).rejects.toThrow('visual')
+    expect(github.merge).not.toHaveBeenCalled()
+    expect(github.activateAutoMerge).not.toHaveBeenCalled()
   })
 
   it('waits for the other checks, then merges the verified SHA', async () => {
@@ -333,6 +335,14 @@ describe('enableAutoMerge', () => {
 })
 
 describe('createGitHub', () => {
+  it('activates auto-merge through the mutation, never `gh pr merge --auto`', async () => {
+    const gh = vi.fn().mockReturnValue('')
+    await createGitHub({ gh, repo: 'o/r', number: '7' }).activateAutoMerge(pullRequest())
+    const [args] = gh.mock.calls[0]
+    expect(args.slice(0, 2)).toEqual(['api', 'graphql'])
+    expect(args).toContain(`sha=${SHA}`)
+  })
+
   it('pins the squash merge to the verified SHA', async () => {
     const gh = vi.fn().mockReturnValue('')
     await createGitHub({ gh, repo: 'o/r', number: '7' }).merge(SHA)

@@ -41,9 +41,9 @@ jobs:
         with:
           node-version: 22
 
-      # Same `gh pr merge --auto --squash` as ever; when GitHub refuses it
-      # because the PR is "unstable" (a non-required check still running),
-      # the script waits for the other checks and merges by itself (#716).
+      # Native auto-merge when a required check is still missing; otherwise
+      # GitHub would refuse it, so the script waits for the other checks and
+      # merges by itself (#716).
       - name: Enable native auto-merge, or merge once every check is green
         if: github.event.action == 'labeled'
         id: enable

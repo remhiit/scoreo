@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-// Active l'auto-merge natif d'une PR pour `.github/workflows/auto-merge-sync.yml`,
-// et prend le relais quand GitHub le refuse parce que la PR est « unstable »
-// (#716, constaté sur #652 et #711) : checks requis verts, mais un check non
-// requis encore en cours. Le job qui demande la fusion est lui-même un de ces
+// Active l'auto-merge natif d'une PR pour `.github/workflows/auto-merge-sync.yml`
+// quand elle est BLOCKED (un check requis manque encore), et la fusionne
+// lui-même quand GitHub refuserait l'activation parce que les checks requis sont
+// déjà verts (#716, constaté sur #652 et #711), un non requis pouvant être
+// encore en cours. Le job qui demande la fusion est lui-même un de ces
 // checks, la PR reste donc UNSTABLE tant qu'il tourne : il attend la fin des
 // *autres* checks, puis fusionne lui-même le SHA vérifié.
 //
@@ -22,8 +23,10 @@ const POLL_INTERVAL_MS = 20 * 1000
 const GH_TIMEOUT_MS = 60 * 1000
 const PASSED_CONCLUSIONS = new Set(['success', 'skipped', 'neutral'])
 
-export function isUnstableRefusal(error) {
-  return /unstable status/i.test(error.message)
+// GitHub n'active l'auto-merge que sur une PR qui attend encore un check requis :
+// devenue UNSTABLE ou CLEAN entre-temps, elle est refusée.
+export function isStateRefusal(error) {
+  return /(unstable|clean) status/i.test(error.message)
 }
 
 // Erreur réseau ou serveur, par opposition à un refus motivé de GitHub.
@@ -107,14 +110,6 @@ export function decide({ pr, checks, expired = false }) {
 }
 
 export async function enableAutoMerge({ github, now, sleep, log }) {
-  try {
-    await github.requestAutoMerge()
-    return 'enabled'
-  } catch (error) {
-    if (!isUnstableRefusal(error)) throw error
-    log(`Auto-merge refusé (PR « unstable ») : attente des autres checks. ${error.message}`)
-  }
-
   const deadline = now() + MAX_WAIT_MS
   for (;;) {
     // Le tour qui atteindrait l'échéance est le dernier : l'attente reste bornée.
@@ -169,7 +164,7 @@ export async function enableAutoMerge({ github, now, sleep, log }) {
           log(`PR ${pr.mergeState} : auto-merge natif activé.`)
           return 'enabled'
         } catch (error) {
-          if (expired || !(isUnstableRefusal(error) || isTransient(error))) throw error
+          if (expired || !(isStateRefusal(error) || isTransient(error))) throw error
           log(`Activation refusée, nouvel essai : ${error.message}`)
         }
         break
@@ -207,9 +202,6 @@ export function createGitHub({ gh = runGh, repo, number }) {
       .map((line) => JSON.parse(line))
 
   return {
-    async requestAutoMerge() {
-      gh(['pr', 'merge', number, '--repo', repo, '--auto', '--squash'])
-    },
     // La mutation plutôt que `gh pr merge --auto` : sur une PR UNSTABLE, gh
     // ignore `--auto` et fusionne aussitôt, sans regarder les checks non
     // requis. La mutation, elle, ne fait qu'activer ou refuser.
